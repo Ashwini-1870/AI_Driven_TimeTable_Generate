@@ -1,0 +1,214 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated workspace administrator profile record (no PII stored).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the administrator.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in the scheduling console.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "AdminProfile": {
+      "title": "AdminProfile",
+      "description": "Saved institutional timetable rules, bell schedule, break timings, rooms, labs, faculty, and subjects.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Document ID matching the profile slug.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning administrator.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "description": "Human-readable configuration title.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "semesterName": {
+          "type": "string",
+          "description": "Academic semester label.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "problem": {
+          "type": "object",
+          "description": "Full SolverProblemInput structure stored as native Firestore maps and lists."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["id", "ownerId", "name", "semesterName", "problem", "createdAt", "updatedAt"]
+    },
+    "TimetableHistoryEntry": {
+      "title": "TimetableHistoryEntry",
+      "description": "Saved generated timetable snapshot including CSP assignments, metrics, and configuration.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Document ID of the saved timetable snapshot.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning administrator.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "description": "Saved timetable run title.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional administrator remarks or revision notes.",
+          "maxLength": 1000
+        },
+        "semesterId": {
+          "type": "string",
+          "description": "Semester identifier.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "semesterName": {
+          "type": "string",
+          "description": "Display name of the semester.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "status": {
+          "type": "string",
+          "description": "Final CSP solver verification status.",
+          "enum": ["FEASIBLE"]
+        },
+        "classCount": {
+          "type": "integer",
+          "description": "Number of classes included in the global solve."
+        },
+        "sessionCount": {
+          "type": "integer",
+          "description": "Number of scheduled activity blocks."
+        },
+        "totalPeriods": {
+          "type": "integer",
+          "description": "Sum of scheduled period durations."
+        },
+        "elapsedMs": {
+          "type": "number",
+          "description": "Solver runtime in milliseconds."
+        },
+        "assignments": {
+          "type": "array",
+          "description": "List of verified ScheduledAssignment objects."
+        },
+        "problem": {
+          "type": "object",
+          "description": "Full SolverProblemInput configuration snapshot for restoring or re-editing."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "notes",
+        "semesterId",
+        "semesterName",
+        "status",
+        "classCount",
+        "sessionCount",
+        "totalPeriods",
+        "elapsedMs",
+        "assignments",
+        "problem",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminGrant": {
+      "title": "AdminGrant",
+      "description": "Provisioned elevated administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Admin UID.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Administrator user profile anchor documents."
+    },
+    "/users/{userId}/adminProfiles/{profileId}": {
+      "schema": { "$ref": "#/entities/AdminProfile" },
+      "description": "Saved custom academic rules, bell schedules, breaks, rooms, and labs."
+    },
+    "/users/{userId}/timetableHistory/{historyId}": {
+      "schema": { "$ref": "#/entities/TimetableHistoryEntry" },
+      "description": "Persistent history of verified generated timetables."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminGrant" },
+      "description": "Trusted administrator lookup documents."
+    }
+  }
+}

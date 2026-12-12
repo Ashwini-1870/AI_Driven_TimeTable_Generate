@@ -1,0 +1,6 @@
+{
+  "name": "Academic Timetable CSP Engine",
+  "description": "Constraint Satisfaction Problem academic timetable generator using MRV, Forward Checking, Backtracking, Reversible State Restoration, and Failure Caching.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
